@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Production-grade Bash automation for multi-team Linux file sharing — SGID directories, POSIX ACLs (setfacl/getfacl), default ACL inheritance, group-based access control, and automated audit on RHEL 9." />
+  <meta name="theme-color" content="#020C06" />
+  <meta property="og:title" content="Secure File Sharing Environment — RHEL 9" />
+  <meta property="og:description" content="chmod, chown, SGID, setfacl, getfacl, default ACL — 9 production Bash scripts for multi-team Linux file sharing." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>Secure File Sharing Environment — chmod · chown · setfacl · getfacl · SGID · Default ACL</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/monokai.min.css" integrity="sha512-R2V6+gFVA8gCRqQxPJDqfHNIibQaqNqvCJdGr6bB8tgV2MdxLu9MBsJWL0yXVSYRFNHFd6a3yNZ9YMzV8eag==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="progress-bar" aria-hidden="true"></div>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<!-- ══════════════════════════ HEADER ════════════════════════════════════════ -->
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <a href="#" class="logo" aria-label="Secure File Sharing Home">
+      <div class="logo-icon" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      Secure File Sharing
+      <span class="logo-badge">v1.0.0</span>
+    </a>
+
+    <nav class="header-nav" role="navigation" aria-label="Site navigation">
+      <a href="#concepts">Concepts</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#scripts">Scripts</a>
+      <a href="#matrix">Access Matrix</a>
+      <a href="#skills">Skills</a>
+      <a href="#playground">Playground</a>
+    </nav>
+
+    <div class="header-right">
+      <a href="https://github.com/samiulAsumel/secure-file-sharing" class="gh-btn" target="_blank" rel="noopener" aria-label="View on GitHub">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+      <button id="hamburger" class="hamburger" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Mobile nav -->
+<nav id="mobile-nav-overlay" class="mobile-nav-overlay" aria-hidden="true">
+  <a class="mnav-link" href="#concepts">Concepts</a>
+  <a class="mnav-link" href="#architecture">Architecture</a>
+  <a class="mnav-link" href="#scripts">Scripts</a>
+  <a class="mnav-link" href="#matrix">Access Matrix</a>
+  <a class="mnav-link" href="#skills">Skills</a>
+  <a class="mnav-link" href="#playground">Playground</a>
+</nav>
+
+<!-- ══════════════════════════ MAIN ══════════════════════════════════════════ -->
+<main id="main-content">
+
+  <!-- ── HERO ─────────────────────────────────────────────────────────────── -->
+  <section id="hero" aria-label="Hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+        RHEL 9 · Rocky Linux · Production Ready
+      </div>
+      <h1 class="hero-title">
+        Secure File Sharing
+        <span class="hero-title-accent">SGID · ACL · Default ACL</span>
+      </h1>
+      <p class="hero-desc">
+        Multi-team Linux file sharing with group inheritance (SGID), fine-grained access control
+        (setfacl/getfacl), and self-maintaining default ACLs. 9 modular Bash scripts. Dry-run capable.
+        Automated audit and ACL backup.
+      </p>
+      <div class="hero-ctas">
+        <a href="#scripts" class="cta-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 17l6-6-6-6M12 19h8"/></svg>
+          View Scripts
+        </a>
+        <a href="https://github.com/samiulAsumel/secure-file-sharing" class="cta-secondary" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+          GitHub
+        </a>
+      </div>
+      <div class="hero-tags" aria-label="Technologies used">
+        <span class="hero-tag"><span>$</span> chmod</span>
+        <span class="hero-tag"><span>$</span> chown</span>
+        <span class="hero-tag"><span>$</span> SGID</span>
+        <span class="hero-tag"><span>$</span> setfacl</span>
+        <span class="hero-tag"><span>$</span> getfacl</span>
+        <span class="hero-tag"><span>$</span> default ACL</span>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-terminal" role="region" aria-label="Live terminal demo">
+        <div class="term-titlebar">
+          <div class="term-dots" aria-hidden="true">
+            <span class="term-dot term-dot-r"></span>
+            <span class="term-dot term-dot-y"></span>
+            <span class="term-dot term-dot-g"></span>
+          </div>
+          <span class="term-title">root@rhel9 — /srv/shared</span>
+        </div>
+        <div class="term-body" id="hero-term-body">
+          <div class="tline-cmd">$ <span id="term-cmd"></span></div>
+          <div id="term-lines"></div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="hero-stat-val">5</div>
+          <div class="hero-stat-label">Shared Dirs</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">5</div>
+          <div class="hero-stat-label">Groups</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">20+</div>
+          <div class="hero-stat-label">ACL Rules</div>
+        </div>
+        <div class="hero-stat">
+          <div class="hero-stat-val">9</div>
+          <div class="hero-stat-label">Scripts</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-glow" aria-hidden="true"></div>
+  </section>
+
+  <!-- ── CONCEPTS ──────────────────────────────────────────────────────────── -->
+  <section id="concepts" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Core Concepts</div>
+      <h2 class="section-heading reveal">chmod · chown · SGID · setfacl · getfacl · Default ACL</h2>
+      <p class="section-sub reveal">Six Linux permission tools that work together to build a secure, self-maintaining shared file environment.</p>
+
+      <div class="concepts-grid">
+
+        <!-- chmod -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-chmod">chmod</div>
+          <div class="concept-icon">775</div>
+          <div class="concept-title">chmod — Permission Bits</div>
+          <div class="concept-desc">
+            Sets read/write/execute for owner, group, and other. Numeric (octal) or symbolic mode.
+            The leading digit controls special bits: <strong>2</strong>=SGID, <strong>1</strong>=sticky, <strong>4</strong>=SUID.
+          </div>
+          <div class="concept-example">
+<span class="c-cmd">chmod</span> <span class="c-flag">2770</span> /srv/shared/dev_team
+<span class="c-cmt"># 2=SGID + 7=rwx(owner) + 7=rwx(group) + 0=---(other)</span>
+<span class="c-cmt"># Result: drwxrws---</span>
+
+<span class="c-cmd">chmod</span> <span class="c-flag">g+s</span> /srv/shared/finance  <span class="c-cmt"># symbolic SGID</span>
+<span class="c-cmd">chmod</span> <span class="c-flag">o+t</span> /srv/shared/temp    <span class="c-cmt"># sticky bit</span>
+          </div>
+        </div>
+
+        <!-- chown -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-chown">chown</div>
+          <div class="concept-icon">👤</div>
+          <div class="concept-title">chown — Change Ownership</div>
+          <div class="concept-desc">
+            Sets the owning user and group of a file or directory. The owning group is what SGID
+            uses for inheritance — so <code>chown root:dev_team</code> means new files
+            will inherit the <code>dev_team</code> group.
+          </div>
+          <div class="concept-example">
+<span class="c-cmd">chown</span> root<span class="c-flag">:dev_team</span>  /srv/shared/dev_team
+<span class="c-cmd">chown</span> root<span class="c-flag">:finance</span>   /srv/shared/finance
+<span class="c-cmd">chown</span> <span class="c-flag">-R</span> root:managers /srv/shared/reports
+<span class="c-cmt"># -R: recursive ownership change</span>
+          </div>
+        </div>
+
+        <!-- SGID -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-sgid">SGID</div>
+          <div class="concept-icon">🔗</div>
+          <div class="concept-title">SGID — Set Group ID</div>
+          <div class="concept-desc">
+            When set on a <strong>directory</strong>, any file or subdirectory created inside
+            automatically inherits the directory's <strong>owning group</strong> — not the
+            creator's primary group. The foundation of team collaboration.
+          </div>
+          <div class="concept-example">
+<span class="c-cmt"># Without SGID: alice creates file → group = alice's primary group</span>
+<span class="c-cmt"># With SGID:    alice creates file → group = dev_team (parent dir)</span>
+
+<span class="c-cmd">stat</span> -c <span class="c-arg">"%A %a %G"</span> /srv/shared/dev_team
+<span class="c-arg">drwxrws---  2770  dev_team</span>  <span class="c-cmt">← 's' = SGID set</span>
+          </div>
+        </div>
+
+        <!-- setfacl -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-acl">setfacl</div>
+          <div class="concept-icon">✏️</div>
+          <div class="concept-title">setfacl — Set ACL</div>
+          <div class="concept-desc">
+            Adds fine-grained permission entries beyond owner/group/other. Grant or deny
+            specific users or groups independently of file ownership.
+          </div>
+          <div class="concept-example">
+<span class="c-cmt"># -m  modify/add entry</span>
+<span class="c-cmd">setfacl</span> <span class="c-flag">-m</span> <span class="c-arg">g:managers:r-x</span>  /srv/shared/dev_team
+<span class="c-cmd">setfacl</span> <span class="c-flag">-m</span> <span class="c-arg">g:devops:rwx</span>     /srv/shared/finance
+<span class="c-cmd">setfacl</span> <span class="c-flag">-m</span> <span class="c-arg">o::---</span>           /srv/shared/finance  <span class="c-cmt"># deny others</span>
+
+<span class="c-cmt"># -x  remove an entry</span>
+<span class="c-cmd">setfacl</span> <span class="c-flag">-x</span> <span class="c-arg">g:managers</span>      /srv/shared/dev_team
+<span class="c-cmt"># -b  remove ALL ACLs</span>
+<span class="c-cmd">setfacl</span> <span class="c-flag">-b</span>               /srv/shared/dev_team
+          </div>
+        </div>
+
+        <!-- getfacl -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-acl">getfacl</div>
+          <div class="concept-icon">🔍</div>
+          <div class="concept-title">getfacl — Read ACL</div>
+          <div class="concept-desc">
+            Displays all ACL entries for a file or directory, including the SGID flag,
+            named user/group entries, the mask, and default ACLs.
+            Use <code>getfacl -R</code> for recursive backup.
+          </div>
+          <div class="concept-example">
+<span class="c-cmd">getfacl</span> /srv/shared/dev_team
+<span class="c-arg"># flags: -s-</span>          <span class="c-cmt">← s=SGID</span>
+<span class="c-arg">group:managers:r-x</span>   <span class="c-cmt">← named ACL entry</span>
+<span class="c-arg">default:group:managers:r-x</span>  <span class="c-cmt">← default ACL</span>
+
+<span class="c-cmt"># Recursive backup → restore</span>
+<span class="c-cmd">getfacl</span> <span class="c-flag">-R</span> /srv/shared <span class="c-arg">&gt; acl_backup.txt</span>
+<span class="c-cmd">setfacl</span> <span class="c-flag">--restore=</span><span class="c-arg">acl_backup.txt</span>
+          </div>
+        </div>
+
+        <!-- Default ACL -->
+        <div class="concept-card reveal">
+          <div class="concept-badge badge-acl">Default ACL</div>
+          <div class="concept-icon">⬇️</div>
+          <div class="concept-title">Default ACL — Auto Inheritance</div>
+          <div class="concept-desc">
+            ACL entries prefixed with <code>default:</code>. When set on a directory,
+            every <strong>new file or subdirectory</strong> created inside automatically
+            receives a copy. Set once — permissions propagate forever.
+          </div>
+          <div class="concept-example">
+<span class="c-cmt"># -d  sets a DEFAULT ACL (inherited by new files)</span>
+<span class="c-cmd">setfacl</span> <span class="c-flag">-d</span> <span class="c-flag">-m</span> <span class="c-arg">g:dev_team:rwx</span>  /srv/shared/dev_team
+<span class="c-cmd">setfacl</span> <span class="c-flag">-d</span> <span class="c-flag">-m</span> <span class="c-arg">g:managers:r-x</span>  /srv/shared/dev_team
+<span class="c-cmd">setfacl</span> <span class="c-flag">-d</span> <span class="c-flag">-m</span> <span class="c-arg">o::---</span>          /srv/shared/dev_team
+
+<span class="c-cmt"># Now touch new_file.txt → it auto-inherits those ACL entries</span>
+<span class="c-cmt"># No need to run setfacl again on each new file!</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ARCHITECTURE ──────────────────────────────────────────────────────── -->
+  <section id="architecture" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Setup Pipeline</div>
+      <h2 class="section-heading reveal">6-Module Setup Pipeline</h2>
+      <p class="section-sub reveal">Each module is idempotent, dry-run capable, and can be run independently via <code>--module &lt;name&gt;</code>.</p>
+
+      <div class="arch-flow reveal">
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">1</div>
+            <div class="arch-step-title">health_check</div>
+            <div class="arch-step-desc">Verify setfacl, getfacl, groupadd exist. Check filesystem ACL support (ext4/XFS).</div>
+          </div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">2</div>
+            <div class="arch-step-title">setup_groups</div>
+            <div class="arch-step-desc">groupadd --system for dev_team, finance, managers, devops, readonly_users.</div>
+          </div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">3</div>
+            <div class="arch-step-title">setup_dirs</div>
+            <div class="arch-step-desc">mkdir + chown root:group + chmod with SGID (2770) and sticky (1777) bits.</div>
+          </div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">4</div>
+            <div class="arch-step-title">apply_acl</div>
+            <div class="arch-step-desc">setfacl -m (access ACL) and setfacl -d -m (default ACL) for each directory.</div>
+          </div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">5</div>
+            <div class="arch-step-title">audit_perms</div>
+            <div class="arch-step-desc">getfacl audit + stat verification. Checks SGID, groups, default ACLs present.</div>
+          </div>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-step">
+          <div class="arch-step-box">
+            <div class="arch-step-num">6</div>
+            <div class="arch-step-title">acl_backup</div>
+            <div class="arch-step-desc">getfacl -R snapshot → timestamped file. setfacl --restore for recovery.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Directory Tree -->
+      <div style="margin-top:56px">
+        <h3 class="section-heading reveal" style="font-size:1.4rem;margin-bottom:24px">Directory Structure</h3>
+        <div class="hero-terminal reveal" style="max-width:720px">
+          <div class="term-titlebar">
+            <div class="term-dots" aria-hidden="true">
+              <span class="term-dot term-dot-r"></span><span class="term-dot term-dot-y"></span><span class="term-dot term-dot-g"></span>
+            </div>
+            <span class="term-title">ls -la /srv/shared/</span>
+          </div>
+          <div class="term-body" style="min-height:auto">
+            <div class="tline-cmd">$ ls -la /srv/shared/</div>
+            <div class="tline-plain">total 24</div>
+            <div class="tline-plain">drwxr-x---  7 root root     <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">.</span></div>
+            <div class="tline-ok">drwxrws--- 2 root dev_team  <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">dev_team</span>  <span style="color:var(--text-muted)"># SGID: group=dev_team</span></div>
+            <div class="tline-ok">drwxrws--- 2 root finance   <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">finance</span>   <span style="color:var(--text-muted)"># SGID: group=finance</span></div>
+            <div class="tline-ok">drwxr-s--- 2 root managers  <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">reports</span>   <span style="color:var(--text-muted)"># SGID: group=managers</span></div>
+            <div class="tline-info">drwxr-sr-x 2 root devops    <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">public</span>    <span style="color:var(--text-muted)"># SGID + world-readable</span></div>
+            <div class="tline-warn">drwxrwxrwt 2 root devops    <span style="color:var(--text-muted)">4096</span> May 26 10:02 <span style="color:var(--emerald-bright)">temp</span>      <span style="color:var(--text-muted)"># sticky: owner-only delete</span></div>
+            <div class="tline-cmd">$ <span class="term-cursor"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SCRIPTS EXPLORER ──────────────────────────────────────────────────── -->
+  <section id="scripts" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Script Explorer</div>
+      <h2 class="section-heading reveal">9 Production Scripts</h2>
+      <p class="section-sub reveal">Browse the complete source code. Each script is production-ready with set -euo pipefail, dry-run support, and colour logging.</p>
+
+      <div class="scripts-layout reveal" role="region" aria-label="Script code browser">
+        <!-- Left: file list -->
+        <div class="script-nav" role="listbox" aria-label="Script files">
+          <div class="script-nav-header">
+            <div class="script-search-wrap">
+              <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="search" id="scripts-search" class="script-search" placeholder="Search scripts… (Ctrl+K)" aria-label="Search scripts" />
+            </div>
+          </div>
+          <ul id="script-nav-list" role="listbox" aria-label="Available scripts"></ul>
+        </div>
+        <!-- Right: code view -->
+        <div class="script-content" id="scripts-content" role="region" aria-label="Script content" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── ACCESS MATRIX ─────────────────────────────────────────────────────── -->
+  <section id="matrix" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Access Matrix</div>
+      <h2 class="section-heading reveal">Who Can Access What</h2>
+      <p class="section-sub reveal">Permissions applied via SGID (base mode) + setfacl (named group ACL) + default ACL (new file inheritance). Green = full RWX · Teal = read-only · Red = denied.</p>
+
+      <div class="matrix-wrap reveal">
+        <table class="matrix-table" role="table" aria-label="Directory access matrix">
+          <thead>
+            <tr>
+              <th scope="col">Directory</th>
+              <th scope="col">Mode</th>
+              <th scope="col">dev_team</th>
+              <th scope="col">finance</th>
+              <th scope="col">managers</th>
+              <th scope="col">devops</th>
+              <th scope="col">readonly_users</th>
+              <th scope="col">others</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>/srv/shared/dev_team</code></td>
+              <td><span class="dir-mode">2770 SGID</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+            </tr>
+            <tr>
+              <td><code>/srv/shared/finance</code></td>
+              <td><span class="dir-mode">2770 SGID</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+            </tr>
+            <tr>
+              <td><code>/srv/shared/reports</code></td>
+              <td><span class="dir-mode">2750 SGID</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-none">---</span></td>
+            </tr>
+            <tr>
+              <td><code>/srv/shared/public</code></td>
+              <td><span class="dir-mode">2755 SGID</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rx">r-x</span></td>
+            </tr>
+            <tr>
+              <td><code>/srv/shared/temp</code></td>
+              <td><span class="dir-mode">1777 sticky</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-open">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-open">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-open">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-rwx">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-open">rwx</span></td>
+              <td class="perm-cell"><span class="perm-badge pb-open">rwx</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:20px;font-family:var(--font-mono);font-size:12px;color:var(--text-secondary);display:flex;flex-wrap:wrap;gap:16px">
+        <span>🟩 rwx = full read/write/execute (setfacl -m g:group:rwx)</span>
+        <span>🟦 r-x = read-only via ACL (setfacl -m g:group:r-x)</span>
+        <span>🟧 rwx (temp) = world-writable, sticky bit protects files</span>
+        <span>🟥 --- = explicitly denied (setfacl -m g:group:--- or no entry)</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SKILLS ────────────────────────────────────────────────────────────── -->
+  <section id="skills" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Skills</div>
+      <h2 class="section-heading reveal">Technical Proficiency</h2>
+      <p class="section-sub reveal">Linux permission and ACL skills demonstrated in this project, plus Bash automation foundations.</p>
+      <div id="skills-grid" class="skills-grid" role="list"></div>
+    </div>
+  </section>
+
+  <!-- ── INTEGRATION ───────────────────────────────────────────────────────── -->
+  <section id="integrations" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Project Ecosystem</div>
+      <h2 class="section-heading reveal">Integrates With Your Existing Projects</h2>
+      <p class="section-sub reveal">Designed to work alongside the other projects in this repository — sharing patterns, users, and operational data.</p>
+
+      <div class="integration-grid">
+        <div class="integration-card reveal">
+          <div class="integration-name">
+            <span class="integration-dot"></span>
+            auto-backup-recovery
+          </div>
+          <div class="integration-desc">
+            <code>acl_backup.sh</code> runs <code>getfacl -R</code> before each backup snapshot.
+            Standard <code>tar</code> doesn't preserve ACLs — this ensures ACLs are captured
+            alongside file data. Use <code>tar --acls</code> or <code>rsync -aA</code> for
+            ACL-aware transfers.
+          </div>
+          <a href="../auto-backup-recovery" class="integration-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View project →
+          </a>
+        </div>
+        <div class="integration-card reveal">
+          <div class="integration-name">
+            <span class="integration-dot"></span>
+            enterprise-user-mgmt
+          </div>
+          <div class="integration-desc">
+            Users created by <code>enterprise-user-mgmt</code> (useradd, groups, sudo policy)
+            are the same users assigned to <code>dev_team</code>, <code>finance</code>,
+            and <code>managers</code> groups here. The two projects form a complete
+            user lifecycle + file access control system.
+          </div>
+          <a href="../enterprise-user-mgmt" class="integration-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View project →
+          </a>
+        </div>
+        <div class="integration-card reveal">
+          <div class="integration-name">
+            <span class="integration-dot"></span>
+            server-health-monitor
+          </div>
+          <div class="integration-desc">
+            The <code>health_check.sh</code> module uses <code>findmnt</code> to verify
+            filesystem ACL support — the same utility used in server-health-monitor.
+            Extend the health monitor's check_disk module to verify ACL audit logs are
+            being written and ACL backups are current.
+          </div>
+          <a href="../server-health-monitor" class="integration-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View project →
+          </a>
+        </div>
+        <div class="integration-card reveal">
+          <div class="integration-name">
+            <span class="integration-dot"></span>
+            bash-automation-toolkit
+          </div>
+          <div class="integration-desc">
+            Modular Bash patterns reused throughout: <code>set -euo pipefail</code>,
+            <code>trap ERR</code>, colour logging with <code>log()</code>,
+            <code>dry()</code> wrapper for dry-run mode, <code>export -f</code>
+            for module function sharing, and idempotent operation checks.
+          </div>
+          <a href="../bash-automation-toolkit" class="integration-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            View project →
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── PLAYGROUND ───────────────────────────────────────────────────────── -->
+  <section id="playground" class="section">
+    <div class="container">
+      <div class="section-tag" aria-hidden="true">Interactive Demo</div>
+      <h2 class="section-heading reveal">ACL Playground</h2>
+      <p class="section-sub reveal">Simulate setfacl, getfacl, chmod, and ACL backup commands. See exactly what each command outputs and how it modifies the permission state.</p>
+
+      <div class="playground-wrap reveal">
+        <!-- Toolbar -->
+        <div class="playground-toolbar">
+          <span class="pg-toolbar-label">Operation</span>
+          <select id="pg-op" class="pg-select" aria-label="Choose operation">
+            <option value="getfacl">getfacl — read ACL</option>
+            <option value="setfacl">setfacl -m — add ACL entry</option>
+            <option value="setfacl-default">setfacl -d -m — set default ACL</option>
+            <option value="chmod">chmod — change mode/SGID</option>
+            <option value="backup">getfacl -R — ACL backup/restore</option>
+          </select>
+
+          <span class="pg-toolbar-label">Directory</span>
+          <select id="pg-dir" class="pg-select" aria-label="Choose directory">
+            <option value="dev_team">dev_team/</option>
+            <option value="finance">finance/</option>
+            <option value="reports">reports/</option>
+            <option value="public">public/</option>
+            <option value="temp">temp/</option>
+          </select>
+
+          <span class="pg-toolbar-label" id="pg-group-label">Group</span>
+          <select id="pg-group" class="pg-select" aria-label="Choose group" aria-labelledby="pg-group-label">
+            <option value="managers">managers</option>
+            <option value="dev_team">dev_team</option>
+            <option value="finance">finance</option>
+            <option value="devops">devops</option>
+            <option value="readonly_users">readonly_users</option>
+          </select>
+
+          <span class="pg-toolbar-label" id="pg-perms-label">Permissions</span>
+          <select id="pg-perms" class="pg-select" aria-label="Choose permissions" aria-labelledby="pg-perms-label">
+            <option value="rwx">rwx (full)</option>
+            <option value="r-x">r-x (read-only)</option>
+            <option value="r--">r-- (read, no execute)</option>
+            <option value="---">--- (denied)</option>
+          </select>
+
+          <span class="pg-toolbar-label" id="pg-mode-label" style="display:none">Mode</span>
+          <select id="pg-mode" class="pg-select" aria-label="Choose chmod mode" aria-labelledby="pg-mode-label" style="display:none">
+            <option value="2770">2770 — SGID + rwxrwx---</option>
+            <option value="2750">2750 — SGID + rwxr-x---</option>
+            <option value="2755">2755 — SGID + rwxr-xr-x</option>
+            <option value="1777">1777 — sticky + rwxrwxrwx</option>
+            <option value="0770">0770 — rwxrwx--- (no SGID)</option>
+          </select>
+
+          <button id="pg-run-btn" class="pg-run-btn" aria-label="Run simulation">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run
+          </button>
+        </div>
+
+        <!-- Body: left=output, right=ACL visualisation -->
+        <div class="playground-body">
+          <div class="pg-panel">
+            <div class="pg-panel-title">Terminal Output</div>
+            <div class="pg-output" id="pg-output" role="log" aria-live="polite" aria-label="Command output"></div>
+          </div>
+          <div class="pg-panel">
+            <div class="pg-panel-title">ACL Visualisation</div>
+            <div id="pg-acl-viz" class="pg-acl-viz" aria-label="ACL entries visualisation"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main><!-- /main -->
+
+<!-- ══════════════════════════ FOOTER ════════════════════════════════════════ -->
+<footer role="contentinfo">
+  <div class="footer-brand">
+    Secure File Sharing <span>Environment</span>
+  </div>
+  <div class="footer-meta">
+    <span>RHEL 9 · Rocky Linux</span>
+    <span class="footer-divider">·</span>
+    <span>chmod · chown · SGID · setfacl · getfacl · Default ACL</span>
+    <span class="footer-divider">·</span>
+    <a href="https://github.com/samiulAsumel/secure-file-sharing" target="_blank" rel="noopener">GitHub</a>
+    <span class="footer-divider">·</span>
+    <span>v1.0.0</span>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<!-- Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="scripts-data.js"></script>
+<script src="main.js"></script>
+<script src="playground.js"></script>
+</body>
+</html>
