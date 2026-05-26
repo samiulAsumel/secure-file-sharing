@@ -61,30 +61,48 @@ const TERMINAL_SEQUENCES = [
 
 // ════════════════════════════════════════════════════════════════════════════
 // GAUGE MATH  (r=38, circumference = 2π×38 ≈ 238.76)
+//
+// NOTE: these are SECURITY COVERAGE gauges — higher % = better/greener.
+// Threshold logic is intentionally inverted vs server-load gauges:
+//   ≥ 80% → green  (healthy, well-covered)
+//   ≥ 60% → amber  (partial coverage — review recommended)
+//   <  60% → red   (serious gap — action required)
 // ════════════════════════════════════════════════════════════════════════════
 const CIRC = 238.76;
 
-function setGauge(arcId, textId, pct) {
+function setGauge(arcId, textId, pct, displayText) {
   const arc  = document.getElementById(arcId);
   const text = document.getElementById(textId);
   if (!arc || !text) return;
-  const offset = CIRC * (1 - pct / 100);
+  const clamped = Math.max(0, Math.min(100, pct));
   arc.style.strokeDasharray  = CIRC;
-  arc.style.strokeDashoffset = offset;
-  if (pct >= 85)      arc.style.stroke = 'var(--red)';
-  else if (pct >= 70) arc.style.stroke = 'var(--amber)';
-  else                arc.style.stroke = 'var(--green)';
-  text.textContent = pct + '%';
+  arc.style.strokeDashoffset = CIRC * (1 - clamped / 100);
+  // Security coverage: high = good (inverted from server-load gauges)
+  if (clamped < 60)       arc.style.stroke = 'var(--red)';
+  else if (clamped < 80)  arc.style.stroke = 'var(--amber)';
+  else                    arc.style.stroke = 'var(--green)';
+  text.textContent = displayText !== undefined ? displayText : clamped + '%';
 }
 
 function animateHeroGauges() {
+  // Gauge 1 — SGID Coverage: 4/5 dirs have SGID (temp uses sticky) = 80%
+  // Gauge 2 — ACL Applied:   all 5 dirs have ACLs = 100%
+  // Gauge 3 — Groups Online: all 5 groups active  = 100%
   const METRICS = [
-    { arc: 'gauge-arc-dir', text: 'gauge-pct-dir', pct: 100 },
-    { arc: 'gauge-arc-acl', text: 'gauge-pct-acl', pct: 100 },
-    { arc: 'gauge-arc-grp', text: 'gauge-pct-grp', pct: 100 },
+    { arc: 'gauge-arc-dir', text: 'gauge-pct-dir', pct: 80,  cap: 'gauge-cap-dir', capClass: 'ok',   capText: '4 / 5 dirs' },
+    { arc: 'gauge-arc-acl', text: 'gauge-pct-acl', pct: 100, cap: 'gauge-cap-acl', capClass: 'ok',   capText: '24 rules'   },
+    { arc: 'gauge-arc-grp', text: 'gauge-pct-grp', pct: 100, cap: 'gauge-cap-grp', capClass: 'ok',   capText: '5 / 5 active' },
   ];
-  METRICS.forEach(({ arc, text, pct }, i) => {
-    setTimeout(() => setGauge(arc, text, pct), 600 + i * 200);
+  METRICS.forEach(({ arc, text, pct, cap, capClass, capText }, i) => {
+    setTimeout(() => {
+      setGauge(arc, text, pct);
+      // Animate caption
+      const capEl = document.getElementById(cap);
+      if (capEl) {
+        capEl.className = `gauge-caption ${capClass}`;
+        capEl.textContent = capText;
+      }
+    }, 600 + i * 220);
   });
 }
 

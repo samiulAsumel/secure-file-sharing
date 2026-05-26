@@ -308,27 +308,37 @@ body.nav-overlay { overflow: hidden; }
 /* ── Gauges ─── */
 .panel-gauges {
   display: flex; justify-content: space-around; align-items: center;
-  padding: 18px 24px 14px; border-bottom: 1px solid var(--border-dim);
+  padding: 20px 16px 16px; border-bottom: 1px solid var(--border-dim);
   background: linear-gradient(180deg, rgba(16,185,129,0.025) 0%, transparent 100%);
 }
-.gauge-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.gauge-svg  { width: 82px; height: 82px; overflow: visible; }
-.gauge-track { stroke: rgba(16,185,129,0.12); }
+.gauge-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.gauge-svg  { width: 80px; height: 80px; overflow: visible; }
+.gauge-track { stroke: rgba(16,185,129,0.10); }
+
+/* Single percentage text, perfectly centered in the SVG circle */
 .gauge-num {
-  font-family: var(--font-mono); font-size: 15px; font-weight: 700;
+  font-family: var(--font-mono); font-size: 16px; font-weight: 700;
   fill: var(--text-bright); text-anchor: middle;
+  /* dominant-baseline="middle" is set as SVG attribute in HTML */
 }
-.gauge-pct { font-family: var(--font-mono); font-size: 9px; fill: var(--text-secondary); text-anchor: middle; }
-.gauge-label-text {
-  font-family: var(--font-mono); font-size: 9px; font-weight: 600;
-  letter-spacing: 0.12em; fill: var(--text-secondary); text-anchor: middle; text-transform: uppercase;
+
+/* External label: metric name (e.g. "SGID Coverage") */
+.gauge-label {
+  font-family: var(--font-mono); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.10em; text-transform: uppercase;
+  color: var(--text-muted); white-space: nowrap;
 }
-.gauge-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); }
-.gauge-caption { font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* External caption: live value (e.g. "4 / 5 dirs") */
+.gauge-caption {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.06em; white-space: nowrap;
+}
 .gauge-caption.ok   { color: var(--green); }
 .gauge-caption.warn { color: var(--amber); }
 .gauge-caption.crit { color: var(--red); }
-.gauge-divider { width: 1px; height: 60px; background: var(--border-dim); }
+
+.gauge-divider { width: 1px; height: 68px; background: var(--border-dim); }
 
 /* ── Terminal inside panel ── */
 .panel-body { padding: 16px 18px; position: relative; overflow: hidden; }
