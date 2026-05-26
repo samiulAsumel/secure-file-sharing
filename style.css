@@ -729,13 +729,7 @@ section { padding: var(--section-py) 36px; }
   font-family: var(--font-mono); font-size: 11px; color: var(--text-muted);
 }
 
-.script-code-wrap {
-  overflow-x: auto; max-height: 560px;
-  scrollbar-width: thin; scrollbar-color: var(--border-mid) transparent;
-}
-.script-code-wrap::-webkit-scrollbar       { width: 6px; height: 6px; }
-.script-code-wrap::-webkit-scrollbar-track { background: transparent; }
-.script-code-wrap::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
+.script-code-wrap { overflow: visible; }
 
 /* Strip hljs theme padding/background; apply our own.
    white-space: pre is mandatory — without it, overriding display:block
