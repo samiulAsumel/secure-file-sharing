@@ -737,16 +737,20 @@ section { padding: var(--section-py) 36px; }
 .script-code-wrap::-webkit-scrollbar-track { background: transparent; }
 .script-code-wrap::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 3px; }
 
-/* Strip hljs theme padding/background; apply our own */
+/* Strip hljs theme padding/background; apply our own.
+   white-space: pre is mandatory — without it, overriding display:block
+   causes the browser to fall back to white-space:normal and wrap code. */
 .script-code-wrap pre {
   margin: 0 !important; border-radius: 0 !important;
   background: transparent !important; padding: 0 !important;
+  white-space: pre !important;
 }
 .script-code-wrap code.hljs,
 .script-code-wrap code {
   font-size: 12.5px !important; line-height: 22px !important;
   background: transparent !important;
   padding: 14px 20px !important; display: block !important;
+  white-space: pre !important;
 }
 
 /* Toast */
