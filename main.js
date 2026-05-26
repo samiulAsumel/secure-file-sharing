@@ -249,6 +249,9 @@ function renderScript(idx) {
   document.getElementById('panel-name').textContent = file;
   document.getElementById('panel-desc').textContent = s.description || s.desc || '';
 
+  const counterEl = document.getElementById('panel-counter');
+  if (counterEl) counterEl.textContent = `${idx + 1} / ${filteredScripts.length}`;
+
   const tagsEl = document.getElementById('panel-tags');
   const tags = s.badges || s.tags || [];
   tagsEl.innerHTML = tags.map(t => `<span class="script-tag">${t}</span>`).join('');

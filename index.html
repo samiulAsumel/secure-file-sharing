@@ -515,9 +515,24 @@
 
           <div class="script-panel" role="tabpanel" aria-live="polite">
             <div class="script-panel-header">
+              <!-- Mac-style window controls -->
+              <div class="spanel-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <!-- File breadcrumb -->
               <div class="script-filename">
+                <svg class="panel-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9z"/>
+                  <polyline points="13 2 13 9 20 9"/>
+                </svg>
                 <span class="file-dir" id="panel-dir"></span><span id="panel-name"></span>
               </div>
+              <!-- Meta: counter + lang badge -->
+              <div class="script-panel-meta">
+                <span class="panel-script-counter" id="panel-counter">1 / 9</span>
+                <span class="panel-lang-badge">BASH</span>
+              </div>
+              <!-- Actions -->
               <div class="script-panel-actions">
                 <button class="panel-btn" id="copy-btn" aria-label="Copy script">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
@@ -529,10 +544,15 @@
                 </button>
               </div>
             </div>
+            <!-- Description bar -->
             <div class="script-desc-bar">
-              <span id="panel-desc"></span>
+              <div class="desc-row">
+                <span class="desc-key">DESC</span>
+                <span id="panel-desc"></span>
+              </div>
               <div class="script-desc-tags" id="panel-tags"></div>
             </div>
+            <!-- Code + line numbers -->
             <div class="code-with-lines">
               <div class="line-numbers" id="line-numbers" aria-hidden="true"></div>
               <div class="script-code-wrap">
