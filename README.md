@@ -184,3 +184,7 @@ default:other::---
 ## License
 
 MIT — free to use, adapt, and deploy.
+
+## Author
+
+Designed & developed by [samiulAsumel](https://github.com/samiulAsumel) · Built with Claude Code
